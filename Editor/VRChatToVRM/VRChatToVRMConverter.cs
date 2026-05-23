@@ -198,13 +198,25 @@ namespace Esperecyan.Unity.VRMConverterForVRChat.VRChatToVRM
                     newMaterial.name = material.name;
 
                     var shaderName = material.shader.name.ToLower();
+                    var isScss = Esperecyan.Unity.VRMConverterForVRChat.Components
+                        .ScssMToonBridge.IsScssMaterial(material);
                     if (shaderName.Contains("unlit"))
                     {
                         newMaterial.shader = Shader.Find("UniGLTF/UniUnlit");
                     }
-                    else if (shaderName.Contains("toon"))
+                    else if (shaderName.Contains("toon") || isScss)
                     {
                         newMaterial.shader = Shader.Find("VRM/MToon");
+                        if (isScss)
+                        {
+                            // V-Sekai SCSS bridge (CHI-252): translate SCSS
+                            // shader properties into their MToon equivalents.
+                            // Falls back to MToon defaults for any field that
+                            // the canonical maps/scss_mtoon_map.json does not
+                            // cover (documented under lossy_scss_only).
+                            Esperecyan.Unity.VRMConverterForVRChat.Components
+                                .ScssMToonBridge.ApplyScssToMToon(material, newMaterial);
+                        }
                     }
                     newMaterial.renderQueue = material.renderQueue;
 
